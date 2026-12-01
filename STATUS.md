@@ -83,7 +83,7 @@ Commands: `uv run python -m runplan.eval.screen --models <model> --conditions hi
 - With workouts deferred, no rule uses experience. It stays in the profile and the prompt for v2.
 - Held-out profiles are not defined. The sampler can produce 2,036 distinct profiles, so a random split would put near-identical runners on both sides.
 - The sampler's range widths and caps by days are judgment calls.
-- Daniels figures were checked in a copy of unknown provenance. The BJSM paper has still not been opened, and Pfitzinger's books have not been read.
+- Daniels figures were checked against the 4th edition text but not yet against a copy in hand. The BJSM paper has still not been opened, and Pfitzinger's books have not been read.
 - The sampler does not yet reject infeasible profiles (needs the reference planner).
 - The system prompt's two example lines are fixed (an 11-mile first week and a half-marathon race week). Models copy their numbers. Only one prompt wording exists. Paraphrased templates with one held out would test whether gains depend on the wording.
 
