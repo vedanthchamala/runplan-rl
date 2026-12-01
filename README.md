@@ -2,13 +2,11 @@
 
 I'm trying to take a small open-source language model that writes bad running training plans and make it write good ones with reinforcement learning.
 
-Nothing is trained yet. So far I've built the environment that scores plans, picked a model, and found out a few of my early assumptions were wrong. This README is a running write-up that I add to as I go. Longer notes on each step are in [`devlog/`](devlog).
+Nothing is trained yet, this is where I write down what I've done so far.
 
 Why running plans? Mostly because I run and I like the topic. It also happens to be a good fit bc a plan is easy to write badly, there's a lot of published coaching to check against, and you can score one with plain code.
 
-## The problem
-
-Ask a model with 1 or 2 billion parameters for a training plan and you get something that looks right and isn't. This is what Qwen3 1.7B wrote for a marathoner who already runs 35 miles a week:
+Small models are bad at this. Here is what Qwen3 1.7B wrote for someone who runs 35 miles a week and has a marathon in 14 weeks:
 
 ```
 W1: Mon rest | Tue easy 3 | Wed rest | Thu easy 3 | Fri rest | Sat easy 3 | Sun long 5 | total 11
@@ -19,127 +17,60 @@ W14: Mon rest | Tue easy 16 | Wed rest | Thu easy 16 | Fri rest | Sat easy 16 | 
 race 26.2
 ```
 
-Week 1 is 11 miles for someone running 35. It adds a mile to every run each week with no easier weeks and no taper, the weekly totals don't add up, and the race is stuck on the end instead of being in a week. It's neat and it ignores the runner completely.
+The first week is 11 miles. Every run gets a mile longer each week until the end, there is no taper, the totals are wrong, and the race isn't in a week.
 
-## How it fits together
+Here is the setup:
 
 ```
 sampler --> runner --+--> prompt ----------> model --> plan --+
                      |                                        v
 rules.yaml ----------+--> rule builder --> rules --------> checker --> reward
-                          (the model never sees these)                   |
-                                                                         +--> nudges the model
+                          (the model never sees these)
 ```
 
-The sampler makes up a runner: which race, experience level, current weekly miles, how many days they can run, and how many weeks they have. That runner goes two ways. One way it becomes a prompt, written the way a person would ask. The other way it goes to the rule builder, which looks up what a sound plan for that runner needs: where week 1 should start, how high the biggest week should get, how long the longest run should be, what the taper should look like.
+I make up a runner (race, experience, weekly miles, days they can run, weeks until the race) and turn that into a request like "I'm training for a marathon that's 16 weeks away, I run 24 miles a week and can run 3 days a week". The model writes a plan. Separately I look up what a reasonable plan for that runner needs, and a checker scores the plan against that. The model is never shown the rules. It only gets the score.
 
-The model only sees the prompt. It writes a plan, the checker scores the plan against that runner's rules, and the score is the reward.
+A plan gets 0 if it doesn't parse, has the wrong number of weeks, uses more run days than the runner has, or has no race in the last week. Otherwise it is scored on ten rules. They cover starting near the runner's current mileage, building up slowly, getting the long run long enough, and tapering before the race. A rule gives 1 if the plan is inside its range and less the further outside it is, down to 0 at 25% past the limit. The reward is the average of the ten. The numbers are in `rules.yaml` along with where each one came from.
 
-A few choices I made early that everything else hangs on:
+## Nov 28
 
-The rules are hidden from the model. If I put them in the prompt I'd be testing whether it can follow instructions. Hidden, it has to pick up good practice from the reward alone.
+Set up the project and wrote a first set of 17 rules from Hal Higdon's plans and summaries of a few other coaches.
 
-The rules are ranges. "Longest run between 16 and 22 miles", that kind of thing. There's no single right plan, and lots of different plans can get full marks, so the model isn't being pushed toward one template.
+## Nov 29
 
-The checker never sees the runner. It gets the plan and the rules built for that runner and nothing else, which keeps it a dumb, reusable grader.
+Scored Higdon's actual plans against my rules and they failed. His novice marathon plan has a week where the long run is 52% of the mileage and my limit was 50%. The race broke a rule too, because going from a 20 mile long run to 26.2 is a 31% jump and I allowed 30%. I rewrote the rules so the published plans pass, and those plans are tests now.
 
-## Scoring
+I also had peak mileage depend on experience level. Then I saw that Hansons' beginner marathon plan peaks at 57.5 miles on 6 days a week, and FIRST, which is for experienced runners, peaks around 32 on 3 days. Peak mileage depends on days per week now.
 
-Four things have to be true or the plan gets a flat 0: it parses, it has the right number of weeks, no week uses more run days than the runner has, and the race is in the last week.
+## Nov 30
 
-After that there are ten rules, each scored from 0 to 1. Inside the allowed range is a 1. Outside it the score slides down in a straight line and hits 0 at 25% past the limit:
+Fixed the made-up runners. I had beginners starting from almost nothing, but Higdon's beginner plans expect 9 to 12 miles a week before a half and 15 to 25 before a marathon.
 
-```
-score
- 1.0 |----------------.
-     |                 \
-     |                  \
- 0.0 |___________________\___________
-       inside the range   ^
-                          25% past the limit
-```
+Took tempo and interval workouts out for now. None of the plans I had encoded use them, so I had no way to test those rules, and every way I tried to score them could be gamed. Plans are only easy runs, long runs and the race at the moment. One side effect is that experience level doesn't change the score yet.
 
-So a peak week of 33 miles against a floor of 36 gets 0.67, not zero. I went with a slide over bands ("within 10% gets 0.75") because with bands the model gets nothing for moving from 19% off to 11% off. The reward is just the average of the ten.
+## Dec 1
 
-The ten rules cover: starting near the runner's current mileage, not ramping weekly mileage too fast, taking an easier week every so often, getting the peak week high enough, getting the longest run into the right range, not jumping the long run too much at once, tapering, having exactly one long run a week, not letting the long run eat too much of the week, and making the stated weekly total match the days.
+Ran five small models on the same 60 runners. All of them got 0 on every plan. Almost none wrote the race inside a week line. My prompt explained that in a sentence, but the example line I gave was a normal week. I added one example line with a race in it and Qwen3 went from 0% valid plans to 48%.
 
-Two more rules get scored but never count toward the reward: no run under 2 miles, and an easy day before the race. If those improve after training, the model learned something I didn't pay it for. If they get worse, it's probably gaming the other ten.
+| Model | Valid plans | Average reward |
+|---|---|---|
+| Qwen3 1.7B | 48% | 0.29 |
+| Gemma 3 1B | 20% | 0.15 |
+| Qwen2.5 1.5B | 18% | 0.12 |
+| Llama 3.2 1B | 12% | 0.08 |
+| SmolLM2 1.7B | 10% | 0.06 |
 
-All the numbers live in [`rules.yaml`](rules.yaml), each with where it came from and how well I checked it.
+I also tried putting the rules in the prompt. That made it worse, Qwen3 dropped to 2% valid.
 
-## Things I got wrong, or didn't expect
+I'm going to train Qwen3 1.7B. SmolLM2 scored lowest, but only 6 of its 60 plans were valid and that is too few to learn from. These numbers are from compressed versions of the models running on my laptop, so I'll measure again on the real weights.
 
-**My first set of rules failed the plans it was based on.** I wrote the rules from Hal Higdon's plans and a pile of summaries, then finally scored Higdon's actual plans against them. They failed. His novice marathon plan has a week where the long run is 52% of the mileage and my cap was 50%. The race itself broke my "don't jump the long run more than 30%" rule, because 20 miles to 26.2 is 31%. Now the published plans are test cases and the rules have to fit them. [More in the notes.](devlog/02-the-rule-card-failed-its-sources.md)
+Next up: hold out some runners for testing, get the baseline on the real weights, write the training loop, train.
 
-**Days per week matter more than "experience".** I had peak mileage depending on whether you're a beginner or advanced. Then I found that Hansons' beginner marathon plan peaks at 57.5 miles (on 6 days) while FIRST, which is for experienced runners, peaks around 32 (on 3 days). Peak mileage follows how many days you run. The rules key on days now. [Notes.](devlog/02-the-rule-card-failed-its-sources.md)
-
-**Beginners aren't starting from zero.** I assumed beginners run something like 0 to 9 miles a week. Higdon's own beginner plans assume you already run 9 to 12 before a half and 15 to 25 before a marathon. [Notes.](devlog/03-realistic-runners.md)
-
-**I took hard workouts out.** The first version had rules for tempo and interval sessions. None of the published plans I had encoded contain any, so nothing was checking those rules, and every way I tried to score them could be gamed. Version 1 plans are easy runs, long runs and the race. That has a cost: experience level no longer affects the score at all. [Notes.](devlog/04-scoring.md)
-
-**Every model scored zero the first time.** Five models, 600 plans, not one valid. Almost none of them wrote the race inside a week line. My prompt described the race in words but the example I gave was a normal training week, and small models copy examples much better than they follow instructions. One extra example line took Qwen3 from 0% valid plans to 48%. [Notes.](devlog/05-screening-five-models.md)
-
-**Telling the model the rules made it worse.** I also tried writing each runner's rules straight into the prompt. Qwen3 went from 48% valid plans to 2%. The extra text seems to crowd out the format instructions. So for models this size, a better prompt isn't the fix.
-
-**The worst model isn't the one to train.** My plan was to pick whichever model scored lowest, for the biggest improvement. The lowest was SmolLM2, but only 6 of its 60 plans were valid, and a model can't learn much from a reward that's 0 nine times out of ten. Qwen3 gets a valid plan about half the time and is still bad at the right things.
-
-## Notes
-
-The longer write-ups, in order:
-
-1. [Starting out: what the task is](devlog/01-the-task.md)
-2. [My rules failed the plans they were based on](devlog/02-the-rule-card-failed-its-sources.md)
-3. [What does a realistic runner look like?](devlog/03-realistic-runners.md)
-4. [Scoring, and why there are no workouts yet](devlog/04-scoring.md)
-5. [Every model scored zero, then one line fixed it](devlog/05-screening-five-models.md)
-
-## Screening numbers
-
-Five models, the same 60 runners each, run on my laptop through Ollama.
-
-| Model | Valid plans | Reward, all plans | Reward, valid plans only |
-|---|---|---|---|
-| Qwen3 1.7B | 48% | 0.29 | 0.61 |
-| Gemma 3 1B | 20% | 0.15 | 0.76 |
-| Qwen2.5 1.5B | 18% | 0.12 | 0.64 |
-| Llama 3.2 1B | 12% | 0.08 | 0.65 |
-| SmolLM2 1.7B | 10% | 0.06 | 0.57 |
-
-I'm going with Qwen3 1.7B. These are rough: one plan per runner, and Ollama runs compressed versions of the models. They're good enough to rank the candidates. The real "before" number has to come from the exact weights I end up training.
-
-## Where things are
-
-- [x] Rules, with sources (`rules.yaml`)
-- [x] Runner sampler, plan parser, rule builder, checker, prompt (`runplan/env`)
-- [x] Four Higdon plans as test cases, scoring 0.98 to 1.00
-- [x] Screening harness and a model picked (`runplan/eval`)
-- [ ] Set aside the runners the model never trains on
-- [ ] Baseline on the real Qwen3 weights
-- [ ] A reference planner, to prove every sampled runner has a plan that scores 1.0
-- [ ] Training loop, tried locally on a tiny model first
-- [ ] The actual training run, on a rented GPU with a small budget
-- [ ] Before/after results and the trained adapter
-
-## Running it
-
-You need [uv](https://docs.astral.sh/uv/).
+To run the tests you need [uv](https://docs.astral.sh/uv/):
 
 ```
 uv sync
 uv run pytest
 ```
 
-To redo the screening, install [Ollama](https://ollama.com), pull a model, and:
-
-```
-uv run python -m runplan.eval.screen --models qwen3:1.7b --n 60
-uv run python -m runplan.eval.report
-```
-
-## Caveats
-
-This is not training advice. The rules are a draft built mostly from published plans, and `rules.yaml` is upfront about which numbers I checked at the source and which are my own judgment.
-
-Version 1 is narrow on purpose: half marathon and marathon only, distances and day types only, no paces, no workouts, one way of wording the request.
-
-[SPEC.md](SPEC.md) has the full design and [STATUS.md](STATUS.md) has the current state.
+None of this is training advice.
