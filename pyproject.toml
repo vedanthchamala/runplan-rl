@@ -1,0 +1,21 @@
+[project]
+name = "runplan-rl"
+version = "0.1.0"
+description = "RL post-training of a small open-source model to write sound running training plans"
+requires-python = ">=3.12"
+dependencies = [
+    "pyyaml>=6.0.4",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]

@@ -1,0 +1,34 @@
+%% runplan-rl data flow, following SPEC.md.
+%% Solid boxes exist in the repo. Dashed boxes are planned and not written yet.
+flowchart TD
+    card[("Rule card<br/>rules.yaml")]
+
+    subgraph env["runplan/env (laptop only, no ML imports)"]
+        sampler["Profile sampler<br/>profile.py"]
+        builder["Rule builder<br/>rules.py"]
+        render["Prompt renderer<br/>render.py"]
+        parser["Plan parser<br/>parse.py"]
+        checker["Checker<br/>check.py"]
+        reference["Reference planner<br/>reference.py, planned"]
+    end
+
+    model["Model<br/>small open LLM + LoRA adapter, planned"]
+    trainer["RL trainer<br/>Modal, planned"]
+    evaluation["Evaluation<br/>held-out profiles, planned"]
+
+    card -->|"gates, rule params,<br/>reward / heldout flags"| builder
+    sampler -->|"Profile: race, experience, weekly miles,<br/>days available, weeks to race"| builder
+    sampler -->|"Profile"| render
+    sampler -->|"Profile"| reference
+    render -->|"system prompt: output format<br/>user message: the runner's request<br/>rules hidden"| model
+    model -->|"plan text"| parser
+    parser -->|"Plan: weeks, days, stated totals<br/>(or ParseError)"| checker
+    builder -->|"built rules: gate and rule<br/>parameters for this runner"| checker
+    reference -->|"reference Plan"| checker
+    checker -.->|"feasibility: reference plan<br/>must score 1.0, else reject profile"| sampler
+    checker -->|"reward: 0 if any gate fails, else<br/>mean of rewarded rule scores"| trainer
+    trainer -->|"LoRA weight updates"| model
+    checker -->|"gate results and per-rule scores,<br/>rewarded and held-out"| evaluation
+
+    classDef planned stroke-dasharray: 5 5
+    class reference,model,trainer,evaluation planned

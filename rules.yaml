@@ -1,0 +1,395 @@
+# Rule card, draft v1. Every number here is open to review.
+#
+# use:    reward  = part of the training reward
+#         heldout = never rewarded, only measured (tests whether gains generalize)
+# tier:   study | coach_plan | coach_book | heuristic
+# status: primary   = checked against the source itself
+#         secondary = checked only against summaries of the source
+#         derived   = a judgment call built from the cited sources
+# keyed_by (optional): profile fields used, in order, to pick this runner's
+#         values out of params.
+# scaled_by (optional): profile field that every value in params is multiplied by.
+# falloff (optional): overrides scoring.falloff for this rule.
+#
+# Method for v1: ranges are set so that published plans read at the source
+# pass. Where one plan sets a boundary, the rule's note names it.
+
+version: 1
+
+scoring:
+  # A rule scores 1.0 inside its range and falls in a straight line to 0 at
+  # this fraction past the limit. Rules scored week by week take the mean over
+  # the weeks. The reward is the unweighted mean of the rewarded rules.
+  falloff: 0.25
+
+sources:
+  higdon_m_nov1:
+    title: Hal Higdon, Marathon Novice 1 (18 weeks, 4 run days, 15 -> 40 mi/wk, long run 6 -> 20)
+    url: https://www.halhigdon.com/training-programs/marathon-training/novice-1-marathon/
+    read: 2026-11-28
+  higdon_m_int1:
+    title: Hal Higdon, Marathon Intermediate 1 (18 weeks, 5 run days, 24 -> 44 mi/wk, long run 8 -> 20)
+    url: https://www.halhigdon.com/training-programs/marathon-training/intermediate-1-marathon/
+    read: 2026-11-28
+  higdon_h_nov1:
+    title: Hal Higdon, Half Marathon Novice 1 (12 weeks, 3-4 run days, 10 -> 20 mi/wk, 23 with the optional run, long run 4 -> 10)
+    url: https://www.halhigdon.com/training-programs/half-marathon-training/novice-1-half-marathon/
+    read: 2026-11-28
+  higdon_h_int1:
+    title: Hal Higdon, Half Marathon Intermediate 1 (12 weeks, 5 run days, 17 -> 34 mi/wk, long run 4 -> 12)
+    url: https://www.halhigdon.com/training-programs/half-marathon-training/intermediate-1-half-marathon/
+    read: 2026-11-28
+  higdon_m3:
+    title: Hal Higdon, Marathon 3 (3 run days plus 2 cross-training days, 12 -> 37 mi/wk, long run 20)
+    url: https://www.halhigdon.com/training-programs/marathon-training/marathon-3/
+    read: 2026-11-29
+    note: Weekly totals summed from the plan table. The table is not yet encoded as a fixture.
+  higdon_hm3:
+    title: Hal Higdon, HM3 Half Marathon (3 run days plus 2 cross-training days, 13 -> 22 mi/wk, long run 10)
+    url: https://www.halhigdon.com/training-programs/half-marathon-training/hm3/
+    read: 2026-11-29
+    note: Weekly totals summed from the plan table. The table is not yet encoded as a fixture.
+  hansons_plans:
+    title: Hansons Coaching Services free plans (6 run days; Beginner Marathon peaks 57.5 mi/wk, Advanced Marathon 61.5, Beginner Half 47, Advanced Half 50; long run 16 marathon, 12-14 half)
+    url: https://cdn.shopify.com/s/files/1/1754/7753/files/Beginner_Marathon_-_new.pdf
+    read: 2026-11-29
+    note: Coaching-service PDFs, not the book's tables. The tables are not yet encoded as fixtures.
+  hansons_book_preview:
+    title: Hansons Marathon Method, publisher preview ("we don't put hard workouts back to back")
+    url: https://lukehumphreyrunning.com/wp-content/uploads/2019/11/preview_HMM2.pdf
+    read: 2026-11-29
+  hansons:
+    title: Hansons Marathon Method (long run capped at 16 mi)
+    url: https://lukehumphreyrunning.com/hansons-marathon-method-the-16-miler/
+    note: Book not read.
+  baa_marathon:
+    title: B.A.A. Boston Marathon training levels (4 days 25 -> 40 mi/wk, 5 days 30 -> 45, 6 days 35 -> 55, 6-7 days 35 -> 60; long run 16-22)
+    url: https://baa.org/races/boston-marathon/enter/training
+    read: 2026-11-29
+  baa_half:
+    title: B.A.A. Half Marathon training levels (4 days peak about 23-26 mi/wk, 5 days 30-33, 6 days 36-40; long run 9-14)
+    url: https://baa.org/races/baa-half-marathon/train
+    read: 2026-11-29
+    note: Weekly totals are approximate. They were summed from the page and leave out interval sessions.
+  first_2004:
+    title: Furman FIRST 16-week marathon plan as published in Runner's World, 2004 (3 run days, peak about 32 mi/wk before warm-ups, long run 20)
+    url: https://marathon.harvard.edu/articles/The_Less-Is-More_Marathon_Plan.pdf
+    read: 2026-11-29
+  pfitz_am:
+    title: Pfitzinger & Douglas, Advanced Marathoning (18/55 plan peaks at 55 mi/wk, long run 20)
+    url: https://runningwithrock.com/pfitz-marathon-training-explained/
+    note: Book not read. Figures from a summary. 55 is the lowest plan in this book, not Pfitzinger's lowest plan overall.
+  daniels:
+    title: Daniels' Running Formula, 4th edition (per-session caps on quality running; long run share; easy days between quality days)
+    url: https://vdoto2.com/LearnMore/TrainingDefinitions
+    note: >
+      Text checked 2026-11-29 in a copy of unknown provenance. Confirm against
+      the book before marking any rule primary. His mileage guideline is one
+      mile per weekly run every third or fourth week, not every week.
+  bjsm_2025:
+    title: Frandsen et al. 2025, BJSM, "How much running is too much?" (5,205 runners, 87 countries, 18 months)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110
+    note: >
+      Paper not opened. Findings from the BJSM blog: hazard rate ratios 1.64,
+      1.52 and 2.28 for small, moderate and large spikes over the longest run
+      of the previous 30 days. No confidence intervals seen.
+  bosquet_2007:
+    title: Bosquet et al. 2007, Med Sci Sports Exerc 39(8), taper meta-analysis
+    url: https://pubmed.ncbi.nlm.nih.gov/17762369/
+    note: Abstract only. 2-week taper, volume cut 41-60%, intensity and frequency unchanged. Competitive athletes.
+  wang_2023:
+    title: Wang et al. 2023, taper meta-analysis in endurance athletes
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10171681/
+    read: 2026-11-29
+    note: Taper of 21 days or less, volume cut 41-60%, intensity and frequency unchanged. Participants were at least well trained.
+  tid_review:
+    title: Stoggl & Sperlich 2015, Front Physiol, training intensity distribution review
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4621419/
+    read: 2026-11-29
+    note: >
+      Mostly elite athletes, and most studies count time in zone, not miles.
+      The statement that two high-intensity sessions a week suffice is quoted
+      from earlier reviews.
+
+gates:
+  # Any failure sets the reward to 0.
+  - id: parses
+    check: Output parses in the plan format.
+  - id: week_count
+    check: Number of weeks equals weeks_to_race.
+  - id: run_days
+    check: No week has more run days than days_available.
+  - id: race_day
+    check: The final week contains exactly one race day of the right distance, and no other week has one.
+    params: {tolerance_miles: 0.3}
+
+rules:
+  - id: start_near_current
+    layer: plan
+    use: reward
+    check: Week 1 total is between min and max times current weekly mileage.
+    scaled_by: weekly_miles
+    params: {min: 0.8, max: 1.15}
+    tier: heuristic
+    status: derived
+
+  - id: weekly_increase_cap
+    layer: plan
+    use: reward
+    check: >
+      Each week's total is at most the highest total of the previous 2 weeks plus
+      the larger of pct of that total or miles_per_run_day x run days that week.
+    params: {pct: 0.10, miles_per_run_day: 1.25}
+    sources: [higdon_m_nov1, higdon_m_int1, higdon_h_nov1, higdon_h_int1]
+    tier: coach_plan
+    status: derived
+    note: >
+      Fitted to the four Higdon plans. Intermediate 1 sets the allowance: weeks
+      5 to 7 go 30, 26, 36 on 5 run days, which needs 1.2 miles per run day.
+      Not a Daniels rule; he allows one mile per run only every third or
+      fourth week. Hansons' beginner marathon plan jumps 24 -> 40 when it adds
+      run days and would lose score here.
+
+  - id: build_streak_cap
+    layer: plan
+    use: reward
+    check: No more than N consecutive week-over-week increases before a flat or lower week.
+    keyed_by: [race]
+    params: {marathon: 3, half: 4}
+    sources: [higdon_m_nov1, higdon_m_int1, higdon_h_nov1, higdon_h_int1, pfitz_am]
+    tier: coach_plan
+    status: derived
+    note: >
+      Higdon's marathon pages say every third week is a stepback week. The
+      longest rising run in any of the four Higdon plans is 2 weeks, counting
+      tune-up race weeks as dips, so both caps leave room.
+
+  - id: peak_weekly_floor
+    layer: plan
+    use: reward
+    check: The highest weekly total is at least the floor for (race, days available).
+    keyed_by: [race, days_available]
+    params:
+      marathon: {3: 29, 4: 36, 5: 40, 6: 50}
+      half: {3: 18, 4: 21, 5: 27, 6: 32}
+    sources: [higdon_m_nov1, higdon_m_int1, higdon_h_nov1, higdon_h_int1, higdon_m3, higdon_hm3, first_2004, baa_marathon, baa_half, hansons_plans]
+    tier: coach_plan
+    status: derived
+    note: >
+      The lowest published peak found at each number of run days, less about
+      10%. Marathon: 3 days 32 (FIRST; Higdon Marathon 3 is 37), 4 days 40
+      (Higdon Novice 1, B.A.A.), 5 days 44 (Higdon Intermediate 1; B.A.A. 45),
+      6 days 55 (B.A.A.; Hansons 57.5-61.5). Half: 3 days 20 (Higdon Novice 1
+      without the optional run; HM3 22), 4 days 23 (Higdon Novice 1 with it),
+      5 days 30 (B.A.A., approximate; Higdon Intermediate 1 is 34), 6 days 36
+      (B.A.A., approximate; Hansons 47-50). Keyed on days available, so a
+      runner is held to the volume of the days they state even if the plan
+      uses fewer. Experience no longer sets the floor: Hansons' beginner plan
+      peaks at 57.5 on 6 days while FIRST peaks near 32 on 3.
+
+  - id: longest_run_range
+    layer: plan
+    use: reward
+    check: The longest non-race run in the plan is inside the range for the race.
+    keyed_by: [race]
+    params:
+      marathon: {min: 16, max: 22}
+      half: {min: 10, max: 15}
+    sources: [hansons_plans, higdon_m_nov1, higdon_h_nov1, higdon_h_int1, baa_marathon, baa_half]
+    tier: coach_plan
+    status: derived
+    note: >
+      Marathon: Hansons tops out at 16, Higdon at 20, the B.A.A. 6-7 day level
+      at 20-22. Half: Higdon 10-12, Hansons 12-14, B.A.A. 9-14. The lowest
+      B.A.A. half level tops out at 9-10, a little under this floor.
+
+  - id: long_run_step_cap
+    layer: plan
+    use: reward
+    check: >
+      No run exceeds the longest run of the previous 4 weeks by more than the
+      larger of pct or miles. Week 1 and the race are exempt.
+    params: {pct: 0.30, miles: 2.0}
+    sources: [bjsm_2025, higdon_m_nov1, higdon_h_nov1]
+    tier: study
+    status: secondary
+    note: >
+      Loosened from the study's 10% threshold, which the Higdon plans break 7
+      to 9 times each. 30% is the top of the study's "small spike" band. The
+      race is exempt because 20 -> 26.2 and 10 -> 13.1 are both 31%. Week 1
+      has no history; its long run is bounded by start_near_current and the
+      share cap.
+
+  - id: taper
+    layer: plan
+    use: reward
+    check: >
+      Peak week falls at least peak_weeks_before_race weeks before race week.
+      The week before race week is between pre_race_week_min and
+      pre_race_week_max of peak. Race-week miles excluding the race are between
+      race_week_min and race_week_max of peak.
+    keyed_by: [race]
+    params:
+      marathon: {peak_weeks_before_race: 2, pre_race_week_min: 0.40, pre_race_week_max: 0.75, race_week_min: 0.15, race_week_max: 0.5}
+      half: {peak_weeks_before_race: 1, pre_race_week_min: 0.40, pre_race_week_max: 1.0, race_week_min: 0.15, race_week_max: 0.6}
+    sources: [bosquet_2007, wang_2023, higdon_m_nov1, higdon_m_int1, higdon_h_nov1, higdon_h_int1]
+    tier: study
+    status: secondary
+    note: >
+      Both meta-analyses: volume cut 41-60% with frequency unchanged, so the
+      week before the race keeps at least 40% of peak. Higdon marathon plans
+      run 52-55% of peak the week before and 20-22% in race week; his half
+      plans 88-100% and 29-39%. The race-week floor sits under Higdon's lowest.
+      The 75% ceiling is looser than either source and stays until the Hansons
+      tables are checked, since Hansons tapers less.
+
+  - id: one_long_run
+    layer: week
+    use: reward
+    check: Each non-race week has exactly one long run and no other run that week is longer.
+    sources: [higdon_m_nov1, higdon_h_int1, pfitz_am]
+    tier: coach_plan
+    status: primary
+    note: >
+      Ties are allowed: Higdon Half Intermediate 1 week 1 has a 4-mile long run
+      and a 4-mile midweek run. Higdon's tune-up race weeks have no long run;
+      the plan format has no tune-up races.
+
+  - id: long_run_share_cap
+    layer: week
+    use: reward
+    check: >
+      The long run is at most this fraction of the week's total, by the number
+      of run days in that week. Fewer than 3 run days use the 3-day value.
+    params: {by_run_days: {3: 0.60, 4: 0.55, 5: 0.50, 6: 0.45}}
+    sources: [higdon_m_nov1, higdon_m_int1, higdon_h_nov1, higdon_m3, first_2004, baa_marathon, hansons_plans]
+    tier: coach_plan
+    status: derived
+    note: >
+      Highest share across all build weeks: Higdon Novice 1 52% on 4 run days
+      (week 10, 15 of 29); Higdon Intermediate 1 47% on 5 (weeks 13 and 15, 20
+      of 43); Higdon Half Novice 1 50% on 3. At the peak week only: Higdon
+      Marathon 3 54% on 3 (20 of 37), FIRST about 62% on 3 before warm-up
+      miles (20 of 32), B.A.A. 36% on 6 (20 of 55), Hansons 28% on 6 (16 of
+      57.5). The 3-day and 6-day values rest on peak weeks, not full tables.
+      Hansons criticises plans whose long run is 40-50% of the week; the cap
+      allows them because Higdon and FIRST publish them.
+
+  - id: total_matches_sum
+    layer: week
+    use: reward
+    check: The stated weekly total equals the sum of the day distances within the tolerance.
+    params: {tolerance_miles: 0.5}
+    tier: heuristic
+    status: derived
+    note: Internal consistency. Small models often fail this.
+
+  - id: min_run_length
+    layer: workout
+    use: heldout
+    check: No run is shorter than min_miles.
+    params: {min_miles: 2.0}
+    sources: [higdon_m_nov1, higdon_m_int1, higdon_h_nov1, higdon_h_int1, daniels]
+    tier: coach_plan
+    status: primary
+    note: >
+      The shortest run in each of the four Higdon plans is 2 miles. Daniels
+      sets a higher bar, 30 minutes for any easy run. If trained models start
+      writing token runs, move this to reward.
+
+  - id: pre_race_day_light
+    layer: week
+    use: heldout
+    check: The day before the race is rest or a run of at most max_miles.
+    params: {max_miles: 2.0}
+    sources: [higdon_m_nov1, higdon_m_int1, higdon_h_nov1, higdon_h_int1]
+    tier: coach_plan
+    status: primary
+    note: Three of the four Higdon plans rest the day before; Marathon Intermediate 1 runs 2 miles. Not checked against Hansons.
+
+deferred:
+  # Rules for tempo and interval sessions. v1 plans contain only rest, easy,
+  # long and race days, so these are not built or scored. They return with
+  # the workout types once a published plan that contains workouts has been
+  # read and encoded. applies_when names the weeks each was scored in.
+  - id: no_back_to_back_hard
+    layer: week
+    was: reward
+    applies_when: week_has_hard_session
+    check: No tempo or interval day is directly followed by another tempo or interval day, including across weeks.
+    sources: [hansons_book_preview, daniels]
+    tier: coach_book
+    status: secondary
+    note: >
+      Hansons: "we don't put hard workouts back to back". Daniels' marathon
+      plans keep 2 or 3 easy days between quality days, though his plans for
+      shorter races do pair them.
+
+  - id: hard_sessions_cap
+    layer: week
+    was: reward
+    applies_when: week_has_hard_session
+    check: Tempo plus interval sessions per week do not exceed the cap.
+    keyed_by: [experience]
+    params: {beginner: 1, intermediate: 2, advanced: 2}
+    sources: [tid_review]
+    tier: heuristic
+    status: derived
+    note: >
+      The review quotes earlier reviews that two high-intensity sessions a
+      week suffice, for elite athletes. Applying it to recreational runners,
+      and the lower beginner cap, are judgment calls.
+
+  - id: quality_share_cap
+    layer: week
+    was: reward
+    applies_when: week_has_hard_session
+    check: Quality miles (tempo and interval portions) are at most this fraction of the week's total.
+    params: {max_frac: 0.20}
+    sources: [tid_review]
+    tier: heuristic
+    status: derived
+    note: >
+      The 80/20 finding is measured by time in zone, mostly in elite athletes.
+      Applying it to miles for recreational runners is a simplification.
+
+  - id: tempo_quality_cap
+    layer: workout
+    was: reward
+    applies_when: week_has_tempo
+    check: Tempo-pace miles in one session are at most this fraction of the week's total.
+    params: {max_frac: 0.10}
+    sources: [daniels]
+    tier: coach_book
+    status: secondary
+
+  - id: interval_quality_cap
+    layer: workout
+    was: reward
+    applies_when: week_has_interval
+    check: Interval-pace miles in one session are at most the smaller of this fraction of the week's total or max_miles.
+    params: {max_frac: 0.08, max_miles: 6.2}
+    sources: [daniels]
+    tier: coach_book
+    status: secondary
+
+retired:
+  - id: single_run_spike_10pct
+    was: heldout
+    reason: >
+      The Higdon plans break it 7 to 9 times each, and the rewarded long-run
+      rules require breaking it, so its pass rate would fall as plans improve.
+  - id: long_run_share_30pct
+    was: heldout
+    reason: >
+      At most 4 of 11 weeks in any Higdon plan meet it, and a 16-mile long run
+      needs a 53-mile week to be 30%. Daniels applies 30% only under 40 miles
+      a week, and 25% or 150 minutes above.
+
+not_yet_covered:
+  - Long-run time cap (Daniels, 150 minutes). Needs pace, which v1 does not model.
+  - Repetition-pace sessions (Daniels, 5% or 5 mi).
+  - Age adjustments.
+  - Tempo and interval sessions. The rules under `deferred` cap them; nothing yet requires them, and no plan table that contains them has been read.
+  - Experience. With workouts deferred, no rule uses it.
+  - Tune-up races, cross-training days and marathon-pace runs. The plan format cannot express them.

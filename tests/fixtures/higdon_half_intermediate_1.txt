@@ -1,0 +1,12 @@
+W1: Mon rest | Tue easy 3 | Wed easy 4 | Thu easy 3 | Fri rest | Sat easy 3 | Sun long 4 | total 17
+W2: Mon rest | Tue easy 3 | Wed easy 4 | Thu easy 3 | Fri rest | Sat easy 3 | Sun long 5 | total 18
+W3: Mon rest | Tue easy 3.5 | Wed easy 5 | Thu easy 3.5 | Fri rest | Sat rest | Sun long 6 | total 18
+W4: Mon rest | Tue easy 3.5 | Wed easy 5 | Thu easy 3.5 | Fri rest | Sat easy 3 | Sun long 7 | total 22
+W5: Mon rest | Tue easy 4 | Wed easy 6 | Thu easy 4 | Fri rest | Sat easy 3 | Sun long 8 | total 25
+W6: Mon rest | Tue easy 4 | Wed easy 6 | Thu easy 4 | Fri rest | Sat rest | Sun easy 3.1 | total 17.1
+W7: Mon rest | Tue easy 4.5 | Wed easy 7 | Thu easy 4.5 | Fri rest | Sat easy 4 | Sun long 9 | total 29
+W8: Mon rest | Tue easy 4.5 | Wed easy 7 | Thu easy 4.5 | Fri rest | Sat easy 5 | Sun long 10 | total 31
+W9: Mon rest | Tue easy 5 | Wed easy 8 | Thu easy 5 | Fri rest | Sat rest | Sun easy 6.2 | total 24.2
+W10: Mon rest | Tue easy 5 | Wed easy 8 | Thu easy 5 | Fri rest | Sat easy 5 | Sun long 11 | total 34
+W11: Mon rest | Tue easy 5 | Wed easy 6 | Thu easy 4 | Fri rest | Sat easy 3 | Sun long 12 | total 30
+W12: Mon rest | Tue easy 4 | Wed easy 4 | Thu easy 2 | Fri rest | Sat rest | Sun race 13.1 | total 23.1
