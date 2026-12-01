@@ -1,10 +1,10 @@
 # runplan-rl
 
-I'm trying to take a small open-source language model that writes bad running training plans and make it write good ones with reinforcement learning. The thing I care about is the before/after number: how much better the model gets, measured on runners it never saw during training.
+I'm trying to take a small open-source language model that writes bad running training plans and make it write good ones with reinforcement learning.
 
 Nothing is trained yet. So far I've built the environment that scores plans, picked a model, and found out a few of my early assumptions were wrong. This README is a running write-up that I add to as I go. Longer notes on each step are in [`devlog/`](devlog).
 
-Why running plans? Mostly because I run and I like the topic. It also happens to be a good fit: a plan is easy to write badly, there's a lot of published coaching to check against, and you can score one with plain code.
+Why running plans? Mostly because I run and I like the topic. It also happens to be a good fit bc a plan is easy to write badly, there's a lot of published coaching to check against, and you can score one with plain code.
 
 ## The problem
 
