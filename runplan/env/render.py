@@ -20,7 +20,9 @@ For example, the first and last lines of a 12-week half marathon plan could look
 
 Each day is one of: rest, easy <miles>, long <miles>, race <miles>.
 Write one line for every week until the race, numbered W1, W2 and so on. \
-Never schedule more run days in a week than the runner can run. \
+The runner tells you how many days a week they can run. \
+No week may have more runs than that. \
+If they can run 3 days, at least 4 days of every week are rest. \
 The race is written as \
 race {RACE_MILES["marathon"]:g} for a marathon and race {RACE_MILES["half"]:g} for a half marathon."""
 

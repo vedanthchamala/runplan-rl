@@ -43,7 +43,12 @@ def test_system_prompt_is_fixed_and_names_every_kind_of_day():
 def test_system_prompt_gives_no_rule_away():
     assert not any(rule["id"] in SYSTEM_PROMPT for rule in load_card()["rules"])
     prose = SYSTEM_PROMPT.replace(EXAMPLE_LINE, "").replace(RACE_EXAMPLE_LINE, "")
-    assert set(re.findall(r"\d+(?:\.\d+)?", prose)) == {"1", "2", "12", "26.2", "13.1"}
+    assert set(re.findall(r"\d+(?:\.\d+)?", prose)) == {"1", "2", "3", "4", "12", "26.2", "13.1"}
+
+
+def test_system_prompt_states_the_run_days_limit_with_an_example():
+    assert "No week may have more runs than that." in SYSTEM_PROMPT
+    assert "If they can run 3 days, at least 4 days of every week are rest." in SYSTEM_PROMPT
 
 
 def test_example_lines_are_valid_in_the_plan_format():

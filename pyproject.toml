@@ -19,3 +19,8 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+ml = [
+    "accelerate>=1.16.0",
+    "torch>=2.15.0",
+    "transformers>=5.25.0",
+]

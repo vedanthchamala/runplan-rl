@@ -66,6 +66,12 @@ Rules marked `heldout` in `rules.yaml` are never rewarded. They are measured to 
 
 Every sampled profile must be satisfiable: a deterministic reference planner has to score 1.0 on it, or the sampler rejects it.
 
+## Held-out runners
+
+A runner is held out by weeks to race alone: every half marathon runner with 10 weeks and every marathon runner with 15. That is 340 of the 2,036 distinct runners. Training never samples them. Holding out a whole value means a test runner's nearest training neighbours need a plan of a different length, which a random split would not guarantee. Both values sit inside their ranges, so this tests interpolation, not extrapolation.
+
+The test set is the first 200 distinct held-out runners from seed 0.
+
 ## Metrics
 
 All on held-out profiles.

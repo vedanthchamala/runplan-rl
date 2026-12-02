@@ -64,7 +64,17 @@ I also tried putting the rules in the prompt. That made it worse, Qwen3 dropped 
 
 I'm going to train Qwen3 1.7B. SmolLM2 scored lowest, but only 6 of its 60 plans were valid and that is too few to learn from. These numbers are from compressed versions of the models running on my laptop, so I'll measure again on the real weights.
 
-Next up: hold out some runners for testing, get the baseline on the real weights, write the training loop, train.
+Set aside the test runners: every half marathon runner with 10 weeks to go and every marathon runner with 15. Training never sees those.
+
+## Dec 2
+
+Measured the real Qwen3 1.7B weights on 200 of the test runners. First try: 64% of plans valid, average reward 0.42. It wrote 4 run days a week for everybody, so all 38 runners who can only run 3 days scored 0. A runner who always scores 0 teaches the model nothing, so I had to fix that before training.
+
+Sampling more plans per runner didn't help, 0 of 64 came out with 3 days. Rewording one sentence in the system prompt did, 63 of 64.
+
+With the new prompt 86% of plans are valid and the average reward is 0.55. That is the number to beat. It now writes 3 days for almost everybody, which passes, but it still isn't reading how many days the runner has.
+
+Next up: write the training loop, try it on a tiny model, then train.
 
 To run the tests you need [uv](https://docs.astral.sh/uv/):
 
